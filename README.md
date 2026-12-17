@@ -1,10 +1,6 @@
-# Corridas-de-rua-Goias
-Coleta, padronização e carga em PostgreSQL dos resultados das corridas de rua de Goiás em 2025
-
-Feito por **Alexandre Matos** · [LinkedIn](https://www.linkedin.com/in/alexandrermatos-/))
-
-
 # 🏃 Corridas de Rua em Goiás — Análise de Dados 2025
+
+Feito por **Alexandre Matos** · [LinkedIn](https://www.linkedin.com/in/alexandrermatos-)
 
 Este projeto reúne, organiza e padroniza os **resultados oficiais das corridas de rua de Goiás em 2025**, publicados por duas empresas de cronometragem: **Chip Brasil** e **Sport Timer**.
 
@@ -12,6 +8,10 @@ Os resultados estavam espalhados em sites, PDFs e arquivos de formatos diferente
 
 > **Em números (2025):** 182 corridas cadastradas · cerca de 112 mil resultados (74.723 da Chip Brasil e 37.314 da Sport Timer) · mais de 3.600 grafias diferentes de equipes padronizadas em cerca de 1.000 equipes.
 
+
+<p align="center">
+  <img src="imagens/Geral%20das%20corridas.png" alt="Corridas de rua em Goiás em 2025, em números" width="560">
+</p>
 ---
 
 ## 📌 Sumário
@@ -24,15 +24,14 @@ Os resultados estavam espalhados em sites, PDFs e arquivos de formatos diferente
 - [Etapa 4: Tratamento e carga (`Git - tratar corridas.py`)](#etapa-4-tratamento-e-carga-git---tratar-corridaspy)
 - [Regras de tratamento](#-regras-de-tratamento)
 - [Modelo do banco de dados](#-modelo-do-banco-de-dados)
-- [Estrutura de pastas](#-estrutura-de-pastas)
-- [Como executar](#-como-executar)
-- [Privacidade](#-privacidade)
+- [Como os dados ficaram](#-como-os-dados-ficaram)
+- [Análises](#-análises)
 - [Tecnologias](#-tecnologias)
 - [Próximos passos](#-próximos-passos)
 
 ---
 
-## De onde vêm os dados
+## 📥 De onde vêm os dados
 
 | Fonte | Formato em que os resultados chegam |
 |---|---|
@@ -44,7 +43,7 @@ Todos os resultados são **públicos**, divulgados pelas próprias cronometrador
 
 ---
 
-## Visão geral do processo
+## 🔄 Visão geral do processo
 
 ```mermaid
 flowchart LR
@@ -192,68 +191,63 @@ order by faixa_padrao, sx;
 
 ---
 
-## 📁 Estrutura de pastas
+## 🧾 Como os dados ficaram
 
-```
-Corridas em GO/
-├── Chip Brasil/
-│   └── Chip_Brasil_2025.xlsx         # uma aba por corrida
-├── Sport Timer/
-│   └── Sport_Timer_2025.xlsx
-├── Nome das corridas.xlsx            # cadastro das corridas (Id, nome, data, cidade...)
-├── Equipes - padronizacao.xlsx       # de-para das equipes (revisado à mão)
-├── Tratadas/                         # saída: planilhas tratadas (backup)
-├── converter_sporttimer.py           # PDF Sport Timer -> Excel
-├── converter_chipbrasil.py           # .clax Chip Brasil -> Excel (a partir de 2026)
-├── Git_ gerar padronização equipes.py  # agrupa e sugere nomes de equipes
-├── Git - tratar corridas.py          # tratamento + carga no PostgreSQL
-└── conexao.txt                       # endereço do banco (NÃO vai para o GitHub)
-```
+Depois do tratamento, cada resultado vira uma linha padronizada no PostgreSQL, com o mesmo formato para as duas cronometradoras: nomes em Iniciais Maiúsculas, tempos como intervalo, pace em min/km, faixa etária padrão, equipe padronizada e a marcação de desclassificado.
+
+**Tabela nome_das_corridas: uma linha por corrida**
+
+<img src="imagens/Banco%20de%20dados%20-%20Nome%20das%20corridas.png" alt="Tabela nome_das_corridas: uma linha por corrida" width="100%">
+
+**Tabela chip_brasil: um resultado por linha**
+
+<img src="imagens/Banco%20de%20dados%20-%20Chip%20Brasil.png" alt="Tabela chip_brasil: um resultado por linha" width="100%">
+
+**Tabela sport_timer: um resultado por linha**
+
+<img src="imagens/Banco%20de%20dados%20-%20Sport%20Timer.png" alt="Tabela sport_timer: um resultado por linha" width="100%">
 
 ---
 
-## ▶️ Como executar
+## 📊 Análises
 
-**Requisitos:** Python 3.11+ e PostgreSQL.
+Com a base pronta, as perguntas viram consultas. Alguns dos resultados de 2025:
 
-```bash
-pip install pandas openpyxl xlsxwriter "psycopg[binary]" rapidfuzz pdfplumber
-```
+### Panorama
 
-1. Crie o arquivo `conexao.txt` na pasta do projeto, com uma linha:
-   ```
-   postgresql://usuario:senha@localhost:5432/nome_do_banco
-   ```
-2. *(Se houver PDFs da Sport Timer ou, a partir de 2026, arquivos .clax da Chip Brasil)* converta-os:
-   ```bash
-   python converter_sporttimer.py
-   python converter_chipbrasil.py
-   ```
-3. Gere ou atualize a padronização de equipes e revise a planilha:
-   ```bash
-   python "Git_ gerar padronização equipes.py"
-   ```
-4. Trate e carregue tudo:
-   ```bash
-   python "Git - tratar corridas.py"
-   ```
+<table>
+  <tr><td width="50%" align="center"><img src="imagens/Maiores%20corridas.png" alt="As maiores corridas de Goiás"><br><sub>As maiores corridas de Goiás</sub></td><td width="50%" align="center"><img src="imagens/Ficha%20da%20maior%20corrida.png" alt="Ficha técnica da maior corrida do ano"><br><sub>Ficha técnica da maior corrida do ano</sub></td></tr>
+  <tr><td width="50%" align="center"><img src="imagens/Corridas%20por%20mes.png" alt="Em qual mês os corredores mais participam"><br><sub>Em qual mês os corredores mais participam</sub></td><td width="50%" align="center"><img src="imagens/Participacao%20por%20distancia.png" alt="Distâncias preferidas dos corredores"><br><sub>Distâncias preferidas dos corredores</sub></td></tr>
+</table>
 
-Os scripts encontram as pastas sozinhos: basta mantê-los na pasta do projeto.
+### Corredores
+
+<table>
+  <tr><td width="50%" align="center"><img src="imagens/Piramide%20et%C3%A1ria.png" alt="Pirâmide etária dos corredores"><br><sub>Pirâmide etária dos corredores</sub></td><td width="50%" align="center"><img src="imagens/Pace%20m%C3%A9dio%20por%20faixa%20et%C3%A1ria.png" alt="Pace médio por faixa etária e sexo"><br><sub>Pace médio por faixa etária e sexo</sub></td></tr>
+  <tr><td width="50%" align="center"><img src="imagens/Recorde%20de%20cada%20distancia.png" alt="Recorde de cada distância"><br><sub>Recorde de cada distância</sub></td><td width="50%" align="center"><img src="imagens/Equipes%20mais%20frequentes.png" alt="Equipes mais frequentes"><br><sub>Equipes mais frequentes</sub></td></tr>
+</table>
+
+### Onde e com quem
+
+<table>
+  <tr><td width="50%" align="center"><img src="imagens/Corrida%20por%20cidades.png" alt="Onde tem corrida de rua em Goiás"><br><sub>Onde tem corrida de rua em Goiás</sub></td><td width="50%" align="center"><img src="imagens/Corridas%20por%20cronometragem.png" alt="Corridas por cronometragem"><br><sub>Corridas por cronometragem</sub></td></tr>
+</table>
 
 ---
 
-## 🔒 Privacidade
-
-- Só são usados dados que as cronometradoras **já publicam** nos resultados oficiais: nome, tempo, categoria, equipe e cidade.
-- **CPF, e-mail, telefone e data de nascimento** que aparecem nos arquivos de cronometragem **nunca são copiados** para a base.
-
----
 
 ## 🛠️ Tecnologias
 
 - **Python**: pandas, openpyxl, xlsxwriter, rapidfuzz (similaridade de texto), pdfplumber (leitura de PDF), psycopg 3
 - **PostgreSQL**: tipos `interval` e `numeric`, chaves estrangeiras, carga com `COPY`
 - **Excel**: coleta inicial e planilhas de saída
+
+---
+
+## 🚀 Próximos passos
+
+- Um **painel interativo** com as análises: pace por faixa etária, recordes, equipes, cidades, distribuição dos tempos, etc. *(em breve)*
+- Incluir os dados de **2026** e comparar a evolução ano a ano.
 
 ---
 
