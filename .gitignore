@@ -1,0 +1,12 @@
+# senha do banco: nunca sobe
+conexao.txt
+
+# por garantia, caso algum desses seja copiado para a pasta do GitHub por engano
+painel.py
+Abrir painel.bat
+
+# arquivos temporários e cópias automáticas
+~$*.xlsx
+Backups padronizacao/
+__pycache__/
+*.pyc
